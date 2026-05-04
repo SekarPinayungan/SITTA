@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SITTA – Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/data.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <!-- ====== NAVBAR ====== -->
+  <nav class="bg-blue-800 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+
+      <div class="flex items-center gap-3">
+        <img src="assets/img/logo_ut.png" alt="UT" class="h-9"
+          onerror="this.style.display='none'" />
+        <div>
+          <p class="text-white font-bold text-sm leading-tight">SITTA</p>
+          <p class="text-blue-300 text-xs">Universitas Terbuka</p>
+        </div>
+      </div>
+
+      <!-- Menu -->
+      <div class="flex items-center gap-1">
+        <a href="stok.html"
+          class="text-blue-100 hover:bg-blue-700 px-3 py-2 rounded-lg text-sm transition-colors">
+          Informasi Bahan Ajar
+        </a>
+        <a href="tracking.html"
+          class="text-blue-100 hover:bg-blue-700 px-3 py-2 rounded-lg text-sm transition-colors">
+          Tracking Pengiriman
+        </a>
+
+        <!-- Dropdown Laporan -->
+        <div class="relative" id="wrapperLaporan">
+          <button onclick="toggleDropdown()"
+            class="text-blue-100 hover:bg-blue-700 px-3 py-2 rounded-lg text-sm transition-colors flex items-center gap-1">
+            Laporan <span>▾</span>
+          </button>
+          <!--
+            Dropdown isi: posisi absolute tepat di bawah tombol.
+            Class 'hidden' dikontrol oleh toggleDropdown().
+          -->
+          <div id="dropdownLaporan"
+            class="absolute top-full left-0 mt-1 bg-white rounded-xl
+                   shadow-xl py-2 w-52 z-50 hidden">
+            <button onclick="tampilSection('monitoring')"
+              class="block w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50">
+              📊 Monitoring Progress DO
+            </button>
+            <button onclick="tampilSection('rekap')"
+              class="block w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50">
+              📋 Rekap Bahan Ajar
+            </button>
+          </div>
+        </div>
+
+        <button onclick="tampilSection('histori')"
+          class="text-blue-100 hover:bg-blue-700 px-3 py-2 rounded-lg text-sm transition-colors">
+          Histori Transaksi
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span id="namaUser" class="text-blue-200 text-xs"></span>
+        <button onclick="logout()"
+          class="bg-white/10 hover:bg-white/20 border border-white/20
+                 text-white text-xs px-3 py-2 rounded-lg transition-colors">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4 py-8">
+
+    <!-- ===== SECTION HOME ===== -->
+    <div id="sectionHome">
+      <!-- Greeting banner -->
+      <div class="bg-blue-800 rounded-2xl p-6 mb-6 text-white">
+        <p id="textTanggal" class="text-blue-300 text-sm"></p>
+        <h2 id="textGreeting" class="text-2xl font-bold mt-1"></h2>
+        <p class="text-blue-200 text-sm mt-1">Selamat datang di Dashboard SITTA – Universitas Terbuka</p>
+      </div>
+
+      <!-- Info role user -->
+      <div id="infoUser"
+        class="bg-white border border-blue-100 rounded-xl px-5 py-4 mb-6 flex items-center gap-4 shadow-sm">
+        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-700 font-bold text-lg" id="avatarUser"></div>
+        <div>
+          <p class="font-semibold text-gray-800 text-sm" id="roleUser"></p>
+          <p class="text-gray-400 text-xs" id="lokasiUser"></p>
+        </div>
+      </div>
+
+      <!-- Menu Cards -->
+      <h3 class="font-semibold text-gray-600 text-sm mb-3 uppercase tracking-wide">Menu Utama</h3>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+
+        <a href="stok.html"
+          class="bg-white rounded-xl p-5 shadow-sm border border-gray-100
+                 hover:border-blue-400 hover:shadow-md transition-all text-center">
+          <div class="text-3xl mb-2">📚</div>
+          <p class="font-semibold text-gray-800 text-sm">Informasi Bahan Ajar</p>
+          <p class="text-xs text-gray-400 mt-1">Lihat & kelola stok</p>
+        </a>
+
+        <a href="tracking.html"
+          class="bg-white rounded-xl p-5 shadow-sm border border-gray-100
+                 hover:border-blue-400 hover:shadow-md transition-all text-center">
+          <div class="text-3xl mb-2">📦</div>
+          <p class="font-semibold text-gray-800 text-sm">Tracking Pengiriman</p>
+          <p class="text-xs text-gray-400 mt-1">Lacak status DO</p>
+        </a>
+
+        <button onclick="tampilSection('monitoring')"
+          class="bg-white rounded-xl p-5 shadow-sm border border-gray-100
+                 hover:border-blue-400 hover:shadow-md transition-all text-center">
+          <div class="text-3xl mb-2">📊</div>
+          <p class="font-semibold text-gray-800 text-sm">Monitoring DO</p>
+          <p class="text-xs text-gray-400 mt-1">Progress delivery order</p>
+        </button>
+
+        <button onclick="tampilSection('histori')"
+          class="bg-white rounded-xl p-5 shadow-sm border border-gray-100
+                 hover:border-blue-400 hover:shadow-md transition-all text-center">
+          <div class="text-3xl mb-2">🕐</div>
+          <p class="font-semibold text-gray-800 text-sm">Histori Transaksi</p>
+          <p class="text-xs text-gray-400 mt-1">Riwayat transaksi</p>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===== SECTION MONITORING ===== -->
+    <div id="sectionMonitoring" class="hidden">
+      <div class="flex items-center gap-2 mb-5">
+        <button onclick="tampilSection('home')"
+          class="text-gray-400 hover:text-blue-600 transition-colors">◀ Kembali</button>
+        <h2 class="text-xl font-bold text-gray-800">📊 Monitoring Progress DO</h2>
+      </div>
+      <div id="isiMonitoring" class="space-y-4"></div>
+    </div>
+
+    <!-- ===== SECTION REKAP ===== -->
+    <div id="sectionRekap" class="hidden">
+      <div class="flex items-center gap-2 mb-5">
+        <button onclick="tampilSection('home')"
+          class="text-gray-400 hover:text-blue-600 transition-colors">◀ Kembali</button>
+        <h2 class="text-xl font-bold text-gray-800">📋 Rekap Bahan Ajar</h2>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-blue-800 text-white">
+            <tr>
+              <th class="px-4 py-3 text-left">No</th>
+              <th class="px-4 py-3 text-left">Kode Barang</th>
+              <th class="px-4 py-3 text-left">Nama Bahan Ajar</th>
+              <th class="px-4 py-3 text-left">Jenis</th>
+              <th class="px-4 py-3 text-right">Stok</th>
+            </tr>
+          </thead>
+          <tbody id="isiRekap"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== SECTION HISTORI ===== -->
+    <div id="sectionHistori" class="hidden">
+      <div class="flex items-center gap-2 mb-5">
+        <button onclick="tampilSection('home')"
+          class="text-gray-400 hover:text-blue-600 transition-colors">◀ Kembali</button>
+        <h2 class="text-xl font-bold text-gray-800">🕐 Histori Transaksi Bahan Ajar</h2>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+        <table class="w-full text-sm">
+          <thead class="bg-blue-800 text-white">
+            <tr>
+              <th class="px-4 py-3 text-left">Tanggal</th>
+              <th class="px-4 py-3 text-left">No. DO</th>
+              <th class="px-4 py-3 text-left">Mahasiswa</th>
+              <th class="px-4 py-3 text-center">Jml Buku</th>
+              <th class="px-4 py-3 text-right">Total</th>
+              <th class="px-4 py-3 text-center">Status</th>
+            </tr>
+          </thead>
+          <tbody id="isiHistori"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // ============================================================
+    // CEK SESI LOGIN
+    // Kalau belum login, langsung tendang ke index.html
+    // ============================================================
+    const userStr = sessionStorage.getItem('loggedUser');
+    if (!userStr) window.location.href = 'index.html';
+
+    // JSON.parse = kebalikan JSON.stringify: string → object
+    const user = JSON.parse(userStr);
+
+    // Tampilkan nama & info user di navbar dan card
+    document.getElementById('namaUser').textContent = user.nama;
+    document.getElementById('roleUser').textContent = user.nama + ' — ' + user.role;
+    document.getElementById('lokasiUser').textContent = user.lokasi;
+    // Ambil huruf pertama nama untuk avatar
+    document.getElementById('avatarUser').textContent = user.nama.charAt(0).toUpperCase();
+
+    // ============================================================
+    // GREETING berdasarkan jam local
+    // new Date().getHours() = ambil jam saat ini (0–23)
+    // ============================================================
+    function tampilGreeting() {
+      const jam = new Date().getHours();
+      let sapaan;
+
+      if      (jam >= 5  && jam < 12) sapaan = 'Selamat Pagi';
+      else if (jam >= 12 && jam < 15) sapaan = 'Selamat Siang';
+      else if (jam >= 15 && jam < 18) sapaan = 'Selamat Sore';
+      else                             sapaan = 'Selamat Malam';
+
+      document.getElementById('textGreeting').textContent = sapaan + ', ' + user.nama + '! 👋';
+      document.getElementById('textTanggal').textContent = new Date().toLocaleDateString('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+    }
+    tampilGreeting();
+
+    // ============================================================
+    // NAVIGASI SECTION
+    // Semua section disembunyikan, lalu yang dipilih ditampilkan.
+    // nama.charAt(0).toUpperCase() + nama.slice(1) = capitalize huruf pertama
+    // Contoh: 'monitoring' → 'Monitoring' → 'sectionMonitoring'
+    // ============================================================
+    const daftarSection = ['Home', 'Monitoring', 'Rekap', 'Histori'];
+
+    function tampilSection(nama) {
+      // Sembunyikan semua
+      daftarSection.forEach(function(s) {
+        document.getElementById('section' + s).classList.add('hidden');
+      });
+
+      // Tampilkan yang dipilih
+      const idTarget = 'section' + nama.charAt(0).toUpperCase() + nama.slice(1);
+      document.getElementById(idTarget).classList.remove('hidden');
+
+      // Tutup dropdown jika terbuka
+      document.getElementById('dropdownLaporan').classList.add('hidden');
+
+      // Isi konten sesuai section
+      if (nama === 'monitoring') isiMonitoring();
+      if (nama === 'rekap')      isiRekap();
+      if (nama === 'histori')    isiHistori();
+    }
+
+    // ============================================================
+    // DROPDOWN LAPORAN
+    // ============================================================
+    function toggleDropdown() {
+      const dd = document.getElementById('dropdownLaporan');
+      dd.classList.toggle('hidden');
+      // .toggle() = kalau ada class → hapus, kalau tidak ada → tambah
+    }
+
+    // Klik di luar dropdown → tutup
+    document.addEventListener('click', function(e) {
+      const wrapper = document.getElementById('wrapperLaporan');
+      if (!wrapper.contains(e.target)) {
+        document.getElementById('dropdownLaporan').classList.add('hidden');
+      }
+      // .contains() = cek apakah elemen mengandung target klik
+    });
+
+    // ============================================================
+    // ISI SECTION MONITORING
+    // Pakai dataMonitoring yang kita tambahkan di data.js
+    // ============================================================
+    function isiMonitoring() {
+      const warnaBg  = { 'Terkirim': 'bg-green-500', 'Dalam Perjalanan': 'bg-yellow-400', 'Selesai': 'bg-blue-500', 'Diproses': 'bg-gray-400' };
+      const persen   = { 'Terkirim': '100%', 'Dalam Perjalanan': '60%', 'Selesai': '100%', 'Diproses': '20%' };
+      const warnaBadge = { 'Terkirim': 'bg-green-100 text-green-700', 'Dalam Perjalanan': 'bg-yellow-100 text-yellow-700', 'Selesai': 'bg-blue-100 text-blue-700', 'Diproses': 'bg-gray-100 text-gray-600' };
+
+      // .map() = ubah setiap item array menjadi HTML string
+      // Template literal (backtick) = bisa sisipkan variabel dengan ${}
+      document.getElementById('isiMonitoring').innerHTML = dataMonitoring.map(function(d) {
+        return `
+          <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100">
+            <div class="flex justify-between items-start mb-3">
+              <div>
+                <p class="font-semibold text-gray-800">${d.noDO}</p>
+                <p class="text-sm text-gray-500">${d.nama} &bull; ${d.asal} → ${d.tujuan}</p>
+              </div>
+              <span class="text-xs font-semibold px-3 py-1 rounded-full ${warnaBadge[d.status] || 'bg-gray-100 text-gray-600'}">
+                ${d.status}
+              </span>
+            </div>
+            <!-- Progress bar -->
+            <div class="w-full bg-gray-200 rounded-full h-2">
+              <div class="h-2 rounded-full ${warnaBg[d.status] || 'bg-gray-400'} transition-all"
+                   style="width: ${persen[d.status] || '0%'}">
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+      // .join('') = gabung array jadi satu string, tanpa pemisah koma
+    }
+
+    // ============================================================
+    // ISI SECTION REKAP
+    // Pakai dataBahanAjar dari data.js
+    // i % 2 === 0 = index genap (untuk warna selang-seling baris tabel)
+    // ============================================================
+    function isiRekap() {
+      document.getElementById('isiRekap').innerHTML = dataBahanAjar.map(function(b, i) {
+        return `
+          <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-blue-50 transition-colors">
+            <td class="px-4 py-3 text-gray-400 text-xs">${i + 1}</td>
+            <td class="px-4 py-3 font-mono text-xs font-semibold text-blue-700">${b.kodeBarang}</td>
+            <td class="px-4 py-3 text-gray-800">${b.namaBarang}</td>
+            <td class="px-4 py-3">
+              <span class="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full">${b.jenisBarang}</span>
+            </td>
+            <td class="px-4 py-3 text-right font-bold text-gray-800">${b.stok}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    // ============================================================
+    // ISI SECTION HISTORI
+    // ============================================================
+    function isiHistori() {
+      const warna = {
+        'Selesai':  'bg-green-100 text-green-700',
+        'Dikirim':  'bg-yellow-100 text-yellow-700',
+        'Diproses': 'bg-blue-100 text-blue-700'
+      };
+
+      document.getElementById('isiHistori').innerHTML = dataHistori.map(function(h, i) {
+        return `
+          <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-blue-50 transition-colors">
+            <td class="px-4 py-3 text-gray-500 text-xs">${h.tanggal}</td>
+            <td class="px-4 py-3 font-mono text-xs font-semibold text-blue-700">${h.noDO}</td>
+            <td class="px-4 py-3 text-gray-800">${h.mahasiswa}</td>
+            <td class="px-4 py-3 text-center text-gray-600">${h.jumlahBuku}</td>
+            <td class="px-4 py-3 text-right font-semibold">Rp ${h.total.toLocaleString('id-ID')}</td>
+            <td class="px-4 py-3 text-center">
+              <span class="text-xs font-semibold px-2 py-1 rounded-full ${warna[h.status] || 'bg-gray-100 text-gray-600'}">
+                ${h.status}
+              </span>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    // ============================================================
+    // LOGOUT
+    // ============================================================
+    function logout() {
+      if (confirm('Yakin ingin keluar dari SITTA?')) {
+        sessionStorage.removeItem('loggedUser');
+        window.location.href = 'index.html';
+      }
+    }
+  </script>
+</body>
+</html>

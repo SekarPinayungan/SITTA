@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SITTA – Informasi Stok Bahan Ajar</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/data.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <!-- NAVBAR -->
+  <nav class="bg-blue-800 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="dashboard.html" class="text-blue-300 hover:text-white text-sm transition-colors">◀ Dashboard</a>
+        <span class="text-blue-600">|</span>
+        <p class="text-white font-bold text-sm">SITTA – Informasi Bahan Ajar</p>
+      </div>
+      <button onclick="logout()"
+        class="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs px-3 py-2 rounded-lg">
+        Keluar
+      </button>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-4 py-8">
+
+    <!-- Header + tombol tambah + search -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+      <div>
+        <h2 class="text-xl font-bold text-gray-800">Daftar Stok Bahan Ajar</h2>
+        <p class="text-sm text-gray-500 mt-0.5">Data stok bahan ajar UT secara real-time</p>
+      </div>
+      <div class="flex gap-3">
+        <input id="inputCari" type="text" placeholder="Cari nama / kode..."
+          oninput="filterStok()"
+          class="border border-gray-300 rounded-lg px-4 py-2.5 text-sm w-48
+                 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <button onclick="bukaModal('modalTambah')"
+          class="bg-blue-700 hover:bg-blue-800 text-white font-semibold
+                 px-4 py-2.5 rounded-lg text-sm transition-colors flex items-center gap-2">
+          + Tambah Stok
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabel Stok -->
+    <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-blue-800 text-white">
+          <tr>
+            <th class="px-4 py-3 text-left w-12">No</th>
+            <th class="px-4 py-3 text-left">Cover</th>
+            <th class="px-4 py-3 text-left">Kode Lokasi</th>
+            <th class="px-4 py-3 text-left">Kode Barang</th>
+            <th class="px-4 py-3 text-left">Nama Bahan Ajar</th>
+            <th class="px-4 py-3 text-left">Jenis</th>
+            <th class="px-4 py-3 text-center">Edisi</th>
+            <th class="px-4 py-3 text-right">Stok</th>
+            <th class="px-4 py-3 text-center">Status</th>
+            <th class="px-4 py-3 text-center">Aksi</th>
+          </tr>
+        </thead>
+        <!--
+          tbody kosong dulu, akan diisi oleh JavaScript
+          saat halaman pertama dimuat (lihat renderTabel() di bawah)
+        -->
+        <tbody id="tabelStok"></tbody>
+      </table>
+
+      <!-- Tampil kalau hasil filter kosong -->
+      <div id="emptyState" class="hidden py-14 text-center text-gray-400">
+        <p class="text-4xl mb-2">🔍</p>
+        <p class="font-medium">Tidak ada data yang cocok</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ====== MODAL TAMBAH STOK ====== -->
+  <div id="modalTambah"
+    class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+
+      <div class="flex justify-between items-center mb-5">
+        <h3 class="font-bold text-gray-800">➕ Tambah Stok Baru</h3>
+        <button onclick="tutupModal('modalTambah')"
+          class="text-gray-400 hover:text-gray-700 text-xl leading-none">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1 uppercase">Kode Lokasi</label>
+          <input id="inpLokasi" type="text" placeholder="Contoh: 0TMP01"
+            class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1 uppercase">Kode Barang</label>
+          <input id="inpKode" type="text" placeholder="Contoh: EKMA4501"
+            class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1 uppercase">Nama Bahan Ajar</label>
+          <input id="inpNama" type="text" placeholder="Nama mata kuliah"
+            class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1 uppercase">Jenis</label>
+            <select id="inpJenis"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option>BMP</option>
+              <option>Suplemen</option>
+              <option>Modul</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 mb-1 uppercase">Edisi</label>
+            <input id="inpEdisi" type="number" min="1" value="1"
+              class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-500 mb-1 uppercase">Jumlah Stok</label>
+          <input id="inpStok" type="number" min="0" placeholder="0"
+            class="w-full border border-gray-300 rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <!-- Pesan error validasi form -->
+        <div id="errorForm"
+          class="hidden bg-red-50 border border-red-200 text-red-600
+                 text-xs px-3 py-2.5 rounded-lg">
+        </div>
+
+        <button onclick="tambahStok()"
+          class="w-full bg-blue-700 hover:bg-blue-800 text-white font-semibold
+                 py-2.5 rounded-lg text-sm transition-colors mt-1">
+          Simpan Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifikasi -->
+  <!--
+    Toast = notifikasi kecil yang muncul sebentar lalu menghilang.
+    Posisi fixed bottom-right, dikontrol via JS.
+  -->
+  <div id="toast"
+    class="fixed bottom-6 right-6 hidden bg-blue-700 text-white
+           text-sm px-5 py-3 rounded-xl shadow-lg z-50">
+    <span id="toastPesan"></span>
+  </div>
+
+  <script>
+    const userStr = sessionStorage.getItem('loggedUser');
+    if (!userStr) window.location.href = 'index.html';
+
+    // Salin dataBahanAjar ke variabel lokal
+    // Spread operator [...array] = buat salinan baru supaya data asli tidak berubah
+    let stokData = [...dataBahanAjar];
+
+    // ============================================================
+    // renderTabel: isi tbody dengan data dari stokData
+    // Dipanggil pertama kali saat halaman load, dan setiap
+    // ada perubahan data (tambah/hapus)
+    // ============================================================
+    function renderTabel(data) {
+      const tbody     = document.getElementById('tabelStok');
+      const emptyEl   = document.getElementById('emptyState');
+
+      if (data.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      tbody.innerHTML = data.map(function(b, i) {
+        // Tentukan status stok: aman kalau > 200, rendah kalau <= 200
+        const statusStok = b.stok > 200
+          ? `<span class="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full font-semibold">Aman</span>`
+          : `<span class="bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full font-semibold">Rendah</span>`;
+
+        // Cari index di stokData (bukan index di filtered array)
+        // supaya tombol hapus tahu index yang benar
+        const realIndex = stokData.indexOf(b);
+
+        return `
+          <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-gray-50'} hover:bg-blue-50 transition-colors">
+            <td class="px-4 py-3 text-gray-400 text-xs">${i + 1}</td>
+            <td class="px-4 py-3">
+              <!--
+                Gambar cover dari URL di data.js (Unsplash).
+                onerror = kalau gagal load, tampilkan emoji buku saja.
+                w-10 h-12 object-cover = ukuran tetap dengan crop otomatis.
+              -->
+              <img src="${b.cover}" alt="${b.namaBarang}"
+                class="w-10 h-12 object-cover rounded shadow-sm"
+                onerror="this.outerHTML='<div class=\'w-10 h-12 bg-blue-100 rounded flex items-center justify-center text-lg\'>📚</div>'" />
+            </td>
+            <td class="px-4 py-3 font-mono text-xs text-gray-500">${b.kodeLokasi}</td>
+            <td class="px-4 py-3 font-mono text-xs font-semibold text-blue-700">${b.kodeBarang}</td>
+            <td class="px-4 py-3 text-gray-800 font-medium">${b.namaBarang}</td>
+            <td class="px-4 py-3">
+              <span class="bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full">${b.jenisBarang}</span>
+            </td>
+            <td class="px-4 py-3 text-center text-gray-600">${b.edisi}</td>
+            <td class="px-4 py-3 text-right font-bold ${b.stok <= 200 ? 'text-red-500' : 'text-gray-800'}">${b.stok}</td>
+            <td class="px-4 py-3 text-center">${statusStok}</td>
+            <td class="px-4 py-3 text-center">
+              <button onclick="hapusStok(${realIndex})"
+                class="text-red-400 hover:text-red-600 text-xs hover:underline transition-colors">
+                Hapus
+              </button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    // ============================================================
+    // filterStok: filter tabel berdasarkan input pencarian
+    // ============================================================
+    function filterStok() {
+      const q = document.getElementById('inputCari').value.toLowerCase();
+      // Filter array: hanya item yang namanya atau kodenya mengandung q
+      const filtered = stokData.filter(function(b) {
+        return b.namaBarang.toLowerCase().includes(q) ||
+               b.kodeBarang.toLowerCase().includes(q) ||
+               b.kodeLokasi.toLowerCase().includes(q);
+      });
+      renderTabel(filtered);
+    }
+
+    // ============================================================
+    // tambahStok: ambil data dari form, validasi, tambahkan ke array
+    // ============================================================
+    function tambahStok() {
+      const lokasi = document.getElementById('inpLokasi').value.trim();
+      const kode   = document.getElementById('inpKode').value.trim();
+      const nama   = document.getElementById('inpNama').value.trim();
+      const jenis  = document.getElementById('inpJenis').value;
+      const edisi  = document.getElementById('inpEdisi').value;
+      const stok   = parseInt(document.getElementById('inpStok').value);
+      const errorEl = document.getElementById('errorForm');
+
+      // Validasi: semua field wajib diisi
+      if (!lokasi || !kode || !nama || isNaN(stok) || stok < 0) {
+        errorEl.textContent = '⚠️ Semua field wajib diisi dan stok tidak boleh negatif!';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+      errorEl.classList.add('hidden');
+
+      // Tambahkan object baru ke array stokData
+      stokData.push({
+        kodeLokasi: lokasi.toUpperCase(),
+        kodeBarang: kode.toUpperCase(),
+        namaBarang: nama,
+        jenisBarang: jenis,
+        edisi: edisi,
+        stok: stok,
+        cover: '' // kosong, akan tampil emoji buku
+      });
+
+      renderTabel(stokData); // render ulang tabel
+      tutupModal('modalTambah');
+      tampilToast('✅ Stok baru berhasil ditambahkan!');
+
+      // Reset form
+      ['inpLokasi','inpKode','inpNama','inpStok'].forEach(function(id) {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('inpEdisi').value = 1;
+    }
+
+    // ============================================================
+    // hapusStok: hapus item dari array berdasarkan index
+    // splice(index, 1) = hapus 1 item di posisi index
+    // ============================================================
+    function hapusStok(index) {
+      const nama = stokData[index].namaBarang;
+      if (confirm('Hapus "' + nama + '" dari daftar stok?')) {
+        stokData.splice(index, 1);
+        renderTabel(stokData);
+        tampilToast('🗑️ Data berhasil dihapus.');
+      }
+    }
+
+    // ============================================================
+    // Modal helpers
+    // ============================================================
+    function bukaModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function tutupModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    document.addEventListener('click', function(e) {
+      ['modalTambah'].forEach(function(id) {
+        const m = document.getElementById(id);
+        if (e.target === m) tutupModal(id);
+      });
+    });
+
+    // ============================================================
+    // Toast: muncul 3 detik lalu hilang otomatis
+    // setTimeout = jalankan fungsi setelah X milidetik
+    // ============================================================
+    function tampilToast(pesan) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastPesan').textContent = pesan;
+      toast.classList.remove('hidden');
+      setTimeout(function() {
+        toast.classList.add('hidden');
+      }, 3000); // 3000ms = 3 detik
+    }
+
+    function logout() {
+      if (confirm('Yakin ingin keluar?')) {
+        sessionStorage.removeItem('loggedUser');
+        window.location.href = 'index.html';
+      }
+    }
+
+    // Render tabel pertama kali saat halaman dimuat
+    renderTabel(stokData);
+  </script>
+</body>
+</html>

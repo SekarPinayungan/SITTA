@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SITTA – Tracking Pengiriman</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/data.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+  <!-- NAVBAR (sama di semua halaman) -->
+  <nav class="bg-blue-800 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="dashboard.html" class="text-blue-300 hover:text-white text-sm transition-colors">◀ Dashboard</a>
+        <span class="text-blue-600">|</span>
+        <p class="text-white font-bold text-sm">SITTA – Tracking Pengiriman</p>
+      </div>
+      <button onclick="logout()"
+        class="bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs px-3 py-2 rounded-lg">
+        Keluar
+      </button>
+    </div>
+  </nav>
+
+  <main class="max-w-3xl mx-auto px-4 py-8">
+
+    <!-- Form Pencarian -->
+    <div class="bg-white rounded-2xl shadow-sm p-6 mb-6">
+      <h2 class="font-bold text-gray-800 mb-1">Lacak Pengiriman Bahan Ajar</h2>
+      <p class="text-sm text-gray-500 mb-4">Masukkan Nomor Delivery Order (DO) untuk melihat status pengiriman.</p>
+
+      <div class="flex gap-3">
+        <input id="inputDO" type="text" placeholder="Contoh: 2023001234"
+          class="flex-1 border border-gray-300 rounded-lg px-4 py-2.5 text-sm
+                 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        <button onclick="cariTracking()"
+          class="bg-blue-700 hover:bg-blue-800 text-white font-semibold
+                 px-6 py-2.5 rounded-lg text-sm transition-colors">
+          Cari
+        </button>
+      </div>
+
+      <!-- Hint nomor DO yang tersedia -->
+      <p class="text-xs text-gray-400 mt-2">
+        Coba nomor:
+        <button onclick="isiDanCari('2023001234')" class="text-blue-500 hover:underline font-mono">2023001234</button> atau
+        <button onclick="isiDanCari('2023005678')" class="text-blue-500 hover:underline font-mono">2023005678</button>
+      </p>
+    </div>
+
+    <!-- Pesan error jika tidak ditemukan -->
+    <div id="errorTracking"
+      class="hidden bg-red-50 border border-red-200 text-red-600
+             text-sm px-5 py-4 rounded-xl mb-6">
+      ⚠️ Nomor DO tidak ditemukan. Pastikan nomor yang Anda masukkan sudah benar.
+    </div>
+
+    <!-- Hasil Tracking (tersembunyi sampai ada hasil) -->
+    <div id="hasilTracking" class="hidden space-y-5">
+
+      <!-- Card info utama -->
+      <div class="bg-blue-800 rounded-2xl p-5 text-white">
+        <div class="flex justify-between items-start">
+          <div>
+            <p id="trackNama" class="text-lg font-bold"></p>
+            <p id="trackNomorDO" class="text-blue-300 text-sm mt-0.5 font-mono"></p>
+            <p id="trackRute" class="text-blue-200 text-sm mt-1"></p>
+          </div>
+          <span id="trackStatus"
+            class="text-xs font-bold px-3 py-1 rounded-full bg-white/20 text-white">
+          </span>
+        </div>
+      </div>
+
+      <!-- Detail paket -->
+      <div class="bg-white rounded-2xl shadow-sm p-5">
+        <h3 class="font-semibold text-gray-700 mb-3 text-sm">📋 Detail Paket</h3>
+        <div class="grid grid-cols-2 gap-3">
+          <!--
+            Setiap item detail dibuat sebagai kotak abu.
+            id unik supaya bisa diisi via JavaScript.
+          -->
+          <div class="bg-gray-50 rounded-xl p-3">
+            <p class="text-xs text-gray-400 mb-0.5">Ekspedisi</p>
+            <p id="trackEkspedisi" class="text-sm font-semibold text-gray-800"></p>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-3">
+            <p class="text-xs text-gray-400 mb-0.5">Tanggal Kirim</p>
+            <p id="trackTanggal" class="text-sm font-semibold text-gray-800"></p>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-3">
+            <p class="text-xs text-gray-400 mb-0.5">Kode Paket</p>
+            <p id="trackPaket" class="text-sm font-semibold text-gray-800"></p>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-3">
+            <p class="text-xs text-gray-400 mb-0.5">Total Pembayaran</p>
+            <p id="trackTotal" class="text-sm font-semibold text-blue-700"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress bar status -->
+      <div class="bg-white rounded-2xl shadow-sm p-5">
+        <h3 class="font-semibold text-gray-700 mb-4 text-sm">🚀 Status Pengiriman</h3>
+        <div class="flex gap-1 mb-2">
+          <div id="bar1" class="flex-1 h-2 rounded-full bg-gray-200"></div>
+          <div id="bar2" class="flex-1 h-2 rounded-full bg-gray-200"></div>
+          <div id="bar3" class="flex-1 h-2 rounded-full bg-gray-200"></div>
+        </div>
+        <div class="flex justify-between text-xs text-gray-400">
+          <span>Diproses</span>
+          <span>Dalam Perjalanan</span>
+          <span>Selesai</span>
+        </div>
+      </div>
+
+      <!-- Timeline perjalanan -->
+      <div class="bg-white rounded-2xl shadow-sm p-5">
+        <h3 class="font-semibold text-gray-700 mb-4 text-sm">📍 Perjalanan Paket</h3>
+        <div id="timelineList" class="space-y-3"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const userStr = sessionStorage.getItem('loggedUser');
+    if (!userStr) window.location.href = 'index.html';
+
+    // ============================================================
+    // isiDanCari: isi input lalu langsung cari (untuk tombol hint)
+    // ============================================================
+    function isiDanCari(nomor) {
+      document.getElementById('inputDO').value = nomor;
+      cariTracking();
+    }
+
+    // ============================================================
+    // cariTracking: inti fungsi halaman ini
+    // dataTracking adalah OBJECT, bukan array!
+    // Cara akses: dataTracking["2023001234"] atau dataTracking[nomor]
+    // ============================================================
+    function cariTracking() {
+      const nomor = document.getElementById('inputDO').value.trim();
+      const errorEl  = document.getElementById('errorTracking');
+      const hasilEl  = document.getElementById('hasilTracking');
+
+      // Reset tampilan sebelumnya
+      errorEl.classList.add('hidden');
+      hasilEl.classList.add('hidden');
+
+      if (!nomor) {
+        alert('Masukkan nomor DO terlebih dahulu!');
+        return;
+      }
+
+      // Akses object pakai bracket notation: object[key]
+      // Ini berbeda dengan array yang pakai index angka
+      const data = dataTracking[nomor];
+
+      if (!data) {
+        // Nomor tidak ditemukan di object
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      // isi elemen-elemen dengan data yang ditemukan
+      document.getElementById('trackNama').textContent    = data.nama;
+      document.getElementById('trackNomorDO').textContent = 'No. DO: ' + data.nomorDO;
+      document.getElementById('trackRute').textContent    = data.paket;
+      document.getElementById('trackStatus').textContent  = data.status;
+      document.getElementById('trackEkspedisi').textContent = data.ekspedisi;
+      document.getElementById('trackTanggal').textContent   = data.tanggalKirim;
+      document.getElementById('trackPaket').textContent     = data.paket;
+      document.getElementById('trackTotal').textContent     = data.total;
+
+      // Progress bar
+      // Level ditentukan dari status
+      const level = { 'Diproses': 1, 'Dalam Perjalanan': 2, 'Selesai': 3 };
+      const lvl   = level[data.status] || 1;
+      document.getElementById('bar1').className = `flex-1 h-2 rounded-full ${lvl >= 1 ? 'bg-blue-600' : 'bg-gray-200'}`;
+      document.getElementById('bar2').className = `flex-1 h-2 rounded-full ${lvl >= 2 ? 'bg-blue-600' : 'bg-gray-200'}`;
+      document.getElementById('bar3').className = `flex-1 h-2 rounded-full ${lvl >= 3 ? 'bg-blue-600' : 'bg-gray-200'}`;
+
+      // Timeline perjalanan
+      // data.perjalanan adalah array, kita .map() menjadi HTML
+      document.getElementById('timelineList').innerHTML = data.perjalanan.map(function(p, i) {
+        const isFirst = i === 0; // item pertama = paling baru
+        return `
+          <div class="flex gap-3">
+            <div class="flex flex-col items-center">
+              <div class="w-3 h-3 rounded-full mt-1 shrink-0 ${isFirst ? 'bg-blue-600' : 'bg-gray-300'}"></div>
+              ${i < data.perjalanan.length - 1 ? '<div class="w-0.5 flex-1 bg-gray-200 my-1"></div>' : ''}
+            </div>
+            <div class="pb-3">
+              <p class="text-sm ${isFirst ? 'font-semibold text-gray-900' : 'text-gray-600'}">${p.keterangan}</p>
+              <p class="text-xs text-gray-400 mt-0.5">${p.waktu}</p>
+            </div>
+          </div>`;
+      }).join('');
+
+      hasilEl.classList.remove('hidden');
+    }
+
+    // Bisa tekan Enter untuk cari
+    document.getElementById('inputDO').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') cariTracking();
+    });
+
+    function logout() {
+      if (confirm('Yakin ingin keluar?')) {
+        sessionStorage.removeItem('loggedUser');
+        window.location.href = 'index.html';
+      }
+    }
+  </script>
+</body>
+</html>
